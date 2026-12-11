@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadGames, saveGame } from './api'
+import { KnightLogo, MoonIcon, SunIcon } from './icons'
+import { applyUiTheme, loadUiTheme, type UiTheme } from './theme'
 import Home from './Home'
 import Join from './Join'
 import GameView from './GameView'
@@ -16,6 +18,18 @@ function useHash() {
 
 export default function App() {
   const hash = useHash()
+  const [uiTheme, setUiTheme] = useState<UiTheme>(() => {
+    const initial = loadUiTheme()
+    applyUiTheme(initial)
+    return initial
+  })
+
+  const toggleUiTheme = () => {
+    const next: UiTheme = uiTheme === 'dark' ? 'light' : 'dark'
+    setUiTheme(next)
+    applyUiTheme(next)
+  }
+
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
 
   let page
@@ -38,8 +52,26 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <a href="#/" className="brand">
-          <span className="logo">♞</span> Family Chess
+          <span className="logo">
+            <KnightLogo size={20} />
+          </span>
+          <span className="brand-text">
+            <span className="brand-name">Family Chess</span>
+            <span className="brand-tag">Private live board</span>
+          </span>
         </a>
+
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleUiTheme}
+            title={uiTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={uiTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {uiTheme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+          </button>
+        </div>
       </header>
       <main>{page}</main>
     </div>
